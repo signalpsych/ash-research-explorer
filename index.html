@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Does AI mental health support work — and for whom? · Ash Research, made explorable</title>
+<style>
+  :root{
+    --bg:hsl(35,33%,96%);
+    --surface:hsl(35,30%,99%);
+    --card:hsl(0,0%,100%);
+    --ink:hsl(255,24%,15%);
+    --muted:hsl(255,8%,42%);
+    --faint:hsl(255,6%,55%);
+    --accent:hsl(265,45%,45%);
+    --accent-deep:hsl(265,55%,30%);
+    --accent-soft:hsl(265,50%,94%);
+    --sage:hsl(155,32%,38%);
+    --warn:hsl(8,58%,50%);
+    --hair:hsl(35,18%,88%);
+    --hair-strong:hsl(35,16%,80%);
+    --c0:hsl(255,7%,68%);
+    --c1:hsl(265,55%,36%);
+    --c2:hsl(265,46%,50%);
+    --c3:hsl(265,42%,64%);
+    --c4:hsl(288,36%,71%);
+    --shadow-sm:0 1px 2px hsl(255 24% 15% / .05), 0 2px 8px hsl(255 24% 15% / .04);
+    --shadow-md:0 2px 4px hsl(255 24% 15% / .06), 0 12px 32px hsl(255 24% 15% / .08);
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --maxw:920px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:var(--sans);font-size:17px;line-height:1.6;
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+  .num{font-variant-numeric:tabular-nums lining-nums}
+
+  /* ---------- top ---------- */
+  header.top{padding:64px 0 0}
+  .kicker{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0 0 18px}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(32px,5vw,52px);line-height:1.08;letter-spacing:-.01em;margin:0 0 20px}
+  .deck{font-size:20px;line-height:1.5;color:var(--muted);max-width:34em;margin:0 0 8px}
+  .byline{font-size:14px;color:var(--faint);margin:18px 0 0}
+  .byline a{color:var(--accent);text-decoration:none}
+  .byline a:hover{text-decoration:underline}
+
+  /* ---------- lens nav ---------- */
+  nav.lenses{position:sticky;top:0;z-index:20;background:hsla(35,33%,96%,.86);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--hair);margin-top:44px}
+  .lenses-inner{max-width:var(--maxw);margin:0 auto;padding:0 28px;display:flex;gap:4px}
+  .lens-btn{appearance:none;border:0;background:none;font-family:var(--sans);font-size:15px;font-weight:500;
+    color:var(--muted);padding:16px 14px 14px;cursor:pointer;border-bottom:2px solid transparent;
+    transition:color .15s,border-color .15s;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+  .lens-btn .lb-sub{font-size:11.5px;color:var(--faint);font-weight:400;letter-spacing:.02em}
+  .lens-btn:hover{color:var(--ink)}
+  .lens-btn[aria-selected="true"]{color:var(--accent-deep);border-color:var(--accent)}
+  .lens-btn[aria-selected="true"] .lb-sub{color:var(--accent)}
+
+  section.lens{display:none;padding:52px 0 24px}
+  section.lens.active{display:block;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  h2{font-family:var(--serif);font-weight:600;font-size:30px;line-height:1.15;letter-spacing:-.01em;margin:0 0 14px}
+  h3{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:600;margin:0 0 16px}
+  p.body{max-width:34em;margin:0 0 22px;color:hsl(255,16%,24%)}
+  .lead{font-size:21px;line-height:1.5}
+
+  /* ---------- story ---------- */
+  .scene{padding:8px 0 40px;border-bottom:1px solid var(--hair);margin-bottom:40px}
+  .scene:last-child{border-bottom:0}
+  .statrow{display:flex;flex-wrap:wrap;gap:14px;margin:26px 0 6px}
+  .stat{background:var(--card);border-radius:16px;padding:22px 24px;box-shadow:var(--shadow-sm);flex:1 1 180px;min-width:170px}
+  .stat .big{font-family:var(--serif);font-size:40px;font-weight:600;line-height:1;color:var(--accent-deep);letter-spacing:-.02em}
+  .stat .lbl{font-size:13.5px;color:var(--muted);margin-top:10px;line-height:1.35}
+  .stat .tag{font-size:11.5px;color:var(--faint);margin-top:8px;font-variant-numeric:tabular-nums}
+  .pull{font-family:var(--serif);font-size:25px;line-height:1.4;color:var(--accent-deep);
+    border-left:3px solid var(--accent);padding:4px 0 4px 22px;margin:30px 0;max-width:30em}
+
+  /* ---------- explore ---------- */
+  .controls{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;margin-bottom:30px}
+  .ctrl-group{display:flex;flex-direction:column;gap:9px}
+  .ctrl-group > span{font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  .seg{display:inline-flex;background:var(--accent-soft);border-radius:11px;padding:3px}
+  .seg button{appearance:none;border:0;background:none;font-family:var(--sans);font-size:14.5px;font-weight:500;
+    color:var(--accent-deep);padding:8px 15px;border-radius:8px;cursor:pointer;transition:background .15s,color .15s}
+  .seg button[aria-pressed="true"]{background:var(--card);color:var(--accent-deep);box-shadow:var(--shadow-sm)}
+  .seg.alt{background:hsl(35,20%,92%)}
+  .seg.alt button{color:var(--muted)}
+  .seg.alt button[aria-pressed="true"]{background:var(--card);color:var(--ink)}
+
+  .chartcard{background:var(--card);border-radius:18px;padding:26px 26px 18px;box-shadow:var(--shadow-md);margin-bottom:14px}
+  .chart-title{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+  .chart-title strong{font-size:17px;font-weight:600}
+  .chart-title .ct-sub{font-size:13px;color:var(--faint)}
+  .chartbox{position:relative;height:340px;margin-top:14px}
+  .readout{background:var(--accent-soft);border-radius:14px;padding:18px 22px;margin-bottom:26px;font-size:15.5px;line-height:1.55;color:hsl(265,40%,24%)}
+  .readout b{color:var(--accent-deep)}
+
+  table.data{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+  table.data caption{text-align:left;font-size:13px;color:var(--faint);margin-bottom:10px}
+  table.data th,table.data td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--hair)}
+  table.data th:first-child,table.data td:first-child{text-align:left}
+  table.data thead th{font-size:12px;letter-spacing:.03em;text-transform:uppercase;color:var(--faint);font-weight:600;border-bottom:1px solid var(--hair-strong)}
+  table.data td.num{font-variant-numeric:tabular-nums}
+  .sig{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:6px;margin-left:6px;vertical-align:middle}
+  .sig.yes{background:hsl(155,40%,90%);color:var(--sage)}
+  .sig.no{background:hsl(35,20%,90%);color:var(--faint)}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:baseline}
+
+  .pheno-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-top:8px}
+  .pheno{background:var(--surface);border:1px solid var(--hair);border-radius:13px;padding:15px 16px}
+  .pheno .pn{font-weight:600;font-size:14.5px;display:flex;align-items:center}
+  .pheno .pp{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.4}
+  .pheno .ps{font-size:11.5px;color:var(--faint);margin-top:8px;font-variant-numeric:tabular-nums}
+
+  /* ---------- ask ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+  .chip{appearance:none;border:1px solid var(--hair-strong);background:var(--card);font-family:var(--sans);font-size:14.5px;
+    color:var(--ink);padding:10px 16px;border-radius:999px;cursor:pointer;transition:border-color .15s,background .15s}
+  .chip:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .askbar{display:flex;gap:10px;margin-bottom:26px}
+  .askbar input{flex:1;font-family:var(--sans);font-size:15.5px;padding:13px 16px;border:1px solid var(--hair-strong);
+    border-radius:12px;background:var(--card);color:var(--ink)}
+  .askbar input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .askbar button{appearance:none;border:0;background:var(--accent);color:#fff;font-family:var(--sans);font-size:15px;font-weight:600;
+    padding:0 22px;border-radius:12px;cursor:pointer;transition:background .15s}
+  .askbar button:hover{background:var(--accent-deep)}
+  .answer{background:var(--card);border-radius:16px;padding:24px 26px;box-shadow:var(--shadow-sm);margin-bottom:16px;animation:fade .3s ease}
+  .answer .q{font-weight:600;font-size:16px;margin:0 0 10px;color:var(--accent-deep)}
+  .answer .a{margin:0;color:hsl(255,16%,24%)}
+  .answer .cite{margin-top:14px;padding-top:13px;border-top:1px solid var(--hair);font-size:13px;color:var(--faint)}
+  .answer .cite b{color:var(--muted);font-weight:600}
+
+  /* ---------- you ---------- */
+  .you-form{background:var(--card);border-radius:18px;padding:26px;box-shadow:var(--shadow-sm);margin-bottom:8px}
+  .you-row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end}
+  .field{display:flex;flex-direction:column;gap:9px;flex:1 1 240px}
+  .field label{font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  .field select{font-family:var(--sans);font-size:15.5px;padding:12px 14px;border:1px solid var(--hair-strong);
+    border-radius:11px;background:var(--surface);color:var(--ink);cursor:pointer}
+  .field select:focus{outline:none;border-color:var(--accent)}
+  .you-result{margin-top:22px;border-radius:16px;padding:0;overflow:hidden;box-shadow:var(--shadow-md);display:none}
+  .you-result.show{display:block;animation:fade .35s ease}
+  .yr-top{background:var(--accent);color:#fff;padding:24px 28px}
+  .yr-top .yr-k{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.8;margin-bottom:8px}
+  .yr-top .yr-big{font-family:var(--serif);font-size:30px;line-height:1.2;font-weight:600}
+  .yr-body{background:var(--card);padding:24px 28px}
+  .yr-body p{margin:0 0 14px;color:hsl(255,16%,24%)}
+  .yr-body p:last-child{margin-bottom:0}
+  .yr-care{background:var(--accent-soft);border-radius:11px;padding:14px 18px;font-size:13.5px;color:hsl(265,38%,28%);margin-top:6px}
+
+  /* ---------- limitations / footer ---------- */
+  .limits{background:hsl(255,18%,14%);color:hsl(255,12%,82%);margin-top:64px;padding:44px 0 16px}
+  .limits h3{color:hsl(265,45%,76%)}
+  .limits .wrap{max-width:var(--maxw)}
+  .limits p{max-width:46em;font-size:15px;line-height:1.6;color:hsl(255,12%,80%)}
+  .limits ul{max-width:46em;padding-left:20px;margin:14px 0}
+  .limits li{margin-bottom:9px;font-size:15px;line-height:1.55;color:hsl(255,12%,80%)}
+  .limits a{color:hsl(265,55%,80%)}
+  .protonote{font-size:12.5px;color:hsl(255,10%,55%);border-top:1px solid hsl(255,14%,24%);margin-top:30px;padding-top:18px}
+  .badge{display:inline-block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;
+    background:var(--accent-soft);color:var(--accent-deep);padding:3px 10px;border-radius:7px;margin-left:10px;vertical-align:middle}
+  @media(max-width:600px){
+    .lens-btn .lb-sub{display:none}
+    .chartbox{height:300px}
+    .stat .big{font-size:32px}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <p class="kicker">Slingshot AI Research · made explorable</p>
+    <h1>Does AI mental health support work — and for&nbsp;whom?</h1>
+    <p class="deck">Across <span class="num">102,684</span> people using Ash, depression and anxiety symptoms fell and perceived social support rose. Which outcome improved most depended on how someone actually used the app.</p>
+    <p class="byline">Based on Wolfe, Su, Tieleman, Hull, Malgaroli &amp; Stamatis. <em>Engagement Phenotypes for a Sample of 102,684 AI Mental Health Chatbot Users and Dose-Response Associations with Clinical Outcomes.</em> · <a href="https://arxiv.org/abs/2605.00275" target="_blank" rel="noopener">Read the preprint</a></p>
+  </div>
+</header>
+
+<nav class="lenses" aria-label="Reading lenses">
+  <div class="lenses-inner" role="tablist">
+    <button class="lens-btn" role="tab" aria-selected="true" data-lens="story">The story</button>
+    <button class="lens-btn" role="tab" aria-selected="false" data-lens="explore">Explore the data</button>
+    <button class="lens-btn" role="tab" aria-selected="false" data-lens="ask">Ask the paper</button>
+    <button class="lens-btn" role="tab" aria-selected="false" data-lens="you">People like you</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ============ STORY ============ -->
+  <section class="lens active" id="story" role="tabpanel">
+    <div class="scene">
+      <h3>The question</h3>
+      <p class="body lead">Millions of people already talk to AI about how they feel. The open questions are whether a tool built specifically for mental health actually helps, and whether it helps everyone equally.</p>
+      <p class="body">To get at this, the team characterized how <span class="num">102,684</span> Ash users engaged with the app over a year and tracked validated symptom measures in randomly selected subgroups, collected at baseline and again three weeks later.</p>
+    </div>
+
+    <div class="scene">
+      <h3>What changed, on average</h3>
+      <p class="body">Among people who completed the questionnaires, symptoms improved, with effect sizes in the range reported for many brief, evidence-based interventions.</p>
+      <div class="statrow">
+        <div class="stat"><div class="big num">&minus;3.08</div><div class="lbl">points lower on depression (PHQ&#8209;9)</div><div class="tag num">d = &minus;0.51 · n = 298 · p &lt; .001</div></div>
+        <div class="stat"><div class="big num">&minus;2.79</div><div class="lbl">points lower on anxiety (GAD&#8209;7)</div><div class="tag num">d = &minus;0.57 · n = 298 · p &lt; .001</div></div>
+        <div class="stat"><div class="big num">+1.57</div><div class="lbl">points higher on perceived social support (MSPSS)</div><div class="tag num">d = +0.22 · n = 194 · p = .002</div></div>
+      </div>
+    </div>
+
+    <div class="scene">
+      <h3>Less expected</h3>
+      <p class="pull">Five distinct ways of using Ash emerged — and they didn't all help in the same way.</p>
+      <p class="body">Most people (<span class="num">52%</span>) tried Ash once or twice and stopped. But among those who stayed, the patterns diverged: some returned almost daily for months, some had marathon late-night conversations, some checked in once a week for a long time, and some used it intensely for a single hard week.</p>
+      <p class="body">The deepest, most sustained users (the <b>Power Users</b>) showed the largest gains in depression and were the only group to significantly improve in social support. For anxiety, though, the short-burst <b>Concentrated Users</b> improved most of all. Session count, in other words, is a poor proxy for who benefits: different outcomes responded to different dimensions of use.</p>
+    </div>
+
+    <div class="scene">
+      <h3>Overnight use</h3>
+      <p class="body">Two-thirds of users (<span class="num">66.9%</span>) had at least one session between 9&nbsp;PM and 5&nbsp;AM, and on average <span class="num">39%</span> of a given person's sessions fell in those overnight hours — the window when human support is hardest to reach, and a large part of what an always-available tool is actually for.</p>
+      <p class="body">A larger replication using model-predicted depression scores in <span class="num">23,813</span> users reproduced the same ordering: the more engaged the group, the larger the average improvement, with 9 of 10 group comparisons statistically distinct.</p>
+      <p class="body" style="color:var(--faint)">Switch to <b>Explore the data</b> to slice these results by outcome and engagement type yourself — every number there comes straight from the paper's tables.</p>
+    </div>
+  </section>
+
+  <!-- ============ EXPLORE ============ -->
+  <section class="lens" id="explore" role="tabpanel">
+    <h2>Explore the dose&ndash;response</h2>
+    <p class="body">Pick an outcome and see how change differed across the five engagement phenotypes. The bar is the effect size (Cohen&rsquo;s <em>d</em>); the table underneath gives the underlying means, sample sizes, and significance.</p>
+
+    <div class="controls">
+      <div class="ctrl-group">
+        <span>Outcome</span>
+        <div class="seg" id="seg-outcome">
+          <button data-out="phq" aria-pressed="true">Depression · PHQ-9</button>
+          <button data-out="gad" aria-pressed="false">Anxiety · GAD-7</button>
+          <button data-out="mspss" aria-pressed="false">Social support · MSPSS</button>
+        </div>
+      </div>
+      <div class="ctrl-group">
+        <span>Sample</span>
+        <div class="seg alt" id="seg-sample">
+          <button data-samp="reported" aria-pressed="true">Self-reported</button>
+          <button data-samp="predicted" aria-pressed="false">Predicted PHQ-9 (n=23,813)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="chartcard">
+      <div class="chart-title">
+        <strong id="chart-h">Depression improvement by engagement type</strong>
+        <span class="ct-sub" id="chart-sub">Cohen&rsquo;s d · negative = symptom relief</span>
+      </div>
+      <div class="chartbox" id="chartSvg"></div>
+    </div>
+
+    <div class="readout" id="readout">&nbsp;</div>
+
+    <table class="data" id="dataTable">
+      <caption id="tbl-cap"></caption>
+      <thead><tr id="tbl-head"></tr></thead>
+      <tbody id="tbl-body"></tbody>
+    </table>
+
+    <h3 style="margin-top:42px">The five engagement phenotypes</h3>
+    <div class="pheno-grid" id="phenoGrid"></div>
+  </section>
+
+  <!-- ============ ASK ============ -->
+  <section class="lens" id="ask" role="tabpanel">
+    <h2>Ask the paper</h2>
+    <p class="body">Every answer here is drawn only from this study. Tap a question, or type your own &mdash; in a live version this is a retrieval layer reading the full manuscript, so it can&rsquo;t wander beyond what the research actually found.</p>
+
+    <div class="chips" id="chips"></div>
+    <div class="askbar">
+      <input id="askInput" type="text" placeholder="Ask something about this study&hellip;" aria-label="Ask a question" />
+      <button id="askGo">Ask</button>
+    </div>
+    <div id="answers"></div>
+  </section>
+
+  <!-- ============ YOU ============ -->
+  <section class="lens" id="you" role="tabpanel">
+    <h2>People like you</h2>
+    <p class="body">This isn&rsquo;t a prediction about you, and it isn&rsquo;t advice. It simply surfaces what the study observed for people who used Ash in a similar way and were tracking a similar concern &mdash; group averages, with the honest caveats attached.</p>
+
+    <div class="you-form">
+      <div class="you-row">
+        <div class="field">
+          <label for="self-eng">How do you tend to use an app like this?</label>
+          <select id="self-eng">
+            <option value="c3">Check in about once a week, over a long stretch</option>
+            <option value="c1">Come back almost daily for months</option>
+            <option value="c2">Have long, deep sessions when I do open it</option>
+            <option value="c4">Use it intensely for one hard week, then taper</option>
+            <option value="c0">Try it once or twice to see if it fits</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="self-goal">What are you mostly carrying right now?</label>
+          <select id="self-goal">
+            <option value="phq">Low mood / depression</option>
+            <option value="gad">Anxiety / worry</option>
+            <option value="mspss">Loneliness / feeling unsupported</option>
+          </select>
+        </div>
+        <div class="field" style="flex:0 0 auto">
+          <label>&nbsp;</label>
+          <button id="youGo" class="askbar" style="display:block"><span style="background:var(--accent);color:#fff;font-weight:600;padding:12px 24px;border-radius:11px;cursor:pointer;display:inline-block">Show me</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="you-result" id="youResult">
+      <div class="yr-top"><div class="yr-k">What the study observed</div><div class="yr-big num" id="yr-big"></div></div>
+      <div class="yr-body" id="yr-body"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="limits">
+  <div class="wrap">
+    <h3>How to read these results</h3>
+    <p>This was a real-world, observational study &mdash; not a randomized controlled trial. That makes the scale and the naturalistic setting a strength, but it also means these are <b>associations, not proof of cause</b>. Specifically:</p>
+    <ul>
+      <li>There was <b>no control or placebo group</b>, so we can&rsquo;t fully separate Ash&rsquo;s effect from natural recovery, regression to the mean, or expectation.</li>
+      <li>People who engage more deeply may already differ from those who don&rsquo;t &mdash; in motivation, severity, or circumstance &mdash; so the &ldquo;dose&ndash;response&rdquo; pattern is <b>suggestive, not causal</b>.</li>
+      <li>Some engagement groups had <b>small clinical subsamples</b> (as few as 3&ndash;15 people for certain outcomes), so a few individual cluster estimates are imprecise.</li>
+      <li>Outcomes were <b>self-reported</b> over a short three-week window between measures, and the people who fill out questionnaires may not represent everyone.</li>
+    </ul>
+    <p>The replication in <span class="num">23,813</span> users used <em>model-predicted</em> depression scores, which carry their own error. None of this is a substitute for professional care. If you&rsquo;re in distress, you deserve real human support.</p>
+    <p class="protonote">Prototype &mdash; one of five Slingshot studies, shown in a &ldquo;living paper&rdquo; format (the story / explore / ask / people-like-me lenses). All figures are taken directly from the published preprint&rsquo;s Tables 2&ndash;3 and Aim 2&ndash;3 results. The &ldquo;Ask the paper&rdquo; answers are pre-written from the manuscript for this demo; a production build would ground them in retrieval over the full text. Built to explore the format, not for publication.</p>
+  </div>
+</footer>
+
+<script>
+/* ---------------- real data from the preprint ---------------- */
+const CLUSTERS = [
+  {id:"c0", key:"C0", name:"Early dropouts", pct:"52.2%", n:"53,573", desc:"Tried Ash once or twice, then stopped.", stats:"1–2 sessions · ~4 days", color:getCSS('--c0')},
+  {id:"c1", key:"C1", name:"Power users",    pct:"1.6%",  n:"1,611",  desc:"Sustained, near-daily use over months.", stats:"102 sessions · 132 days · 6.4/wk", color:getCSS('--c1')},
+  {id:"c2", key:"C2", name:"Intensive users",pct:"4.1%",  n:"4,201",  desc:"Long, deep sessions — most messages per visit.", stats:"92 min/session · 75 msgs", color:getCSS('--c2')},
+  {id:"c3", key:"C3", name:"Weekly users",   pct:"25.3%", n:"26,016", desc:"Roughly weekly check-ins over a long stretch.", stats:"~1.3/wk · 72-day span", color:getCSS('--c3')},
+  {id:"c4", key:"C4", name:"Concentrated users",pct:"16.8%",n:"17,283",desc:"Intense burst of use over a short window.", stats:"4.5/wk · ~9-day span", color:getCSS('--c4')}
+];
+function getCSS(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+
+// Table 3 — self-reported. change is T2-T1. For PHQ/GAD negative=better; MSPSS positive=better.
+const DATA = {
+  phq:{label:"Depression (PHQ-9)", dir:-1, unit:"PHQ-9 points",
+    rows:{c0:{base:17.6,wk3:16.1,chg:-1.44,d:-0.31,n:9,p:0.400},
+          c1:{base:16.8,wk3:12.3,chg:-4.52,d:-0.67,n:48,p:0.001,plt:true},
+          c2:{base:16.3,wk3:12.4,chg:-3.92,d:-0.49,n:13,p:0.056},
+          c3:{base:16.4,wk3:13.2,chg:-3.17,d:-0.55,n:139,p:0.001,plt:true},
+          c4:{base:15.2,wk3:13.9,chg:-1.33,d:-0.35,n:15,p:0.068}}},
+  gad:{label:"Anxiety (GAD-7)", dir:-1, unit:"GAD-7 points",
+    rows:{c0:{base:13.3,wk3:14.3,chg:1.00,d:0.61,n:3,p:0.478,worse:true},
+          c1:{base:12.3,wk3:9.2,chg:-3.18,d:-0.64,n:51,p:0.001,plt:true},
+          c2:{base:12.0,wk3:7.6,chg:-4.44,d:-0.69,n:9,p:0.072},
+          c3:{base:12.0,wk3:9.3,chg:-2.74,d:-0.56,n:137,p:0.001,plt:true},
+          c4:{base:11.8,wk3:8.5,chg:-3.29,d:-0.71,n:24,p:0.002,plt:true}}},
+  mspss:{label:"Social support (MSPSS)", dir:1, unit:"MSPSS points",
+    rows:{c0:{base:26.8,wk3:28.5,chg:1.67,d:0.20,n:6,p:0.674},
+          c1:{base:24.8,wk3:26.4,chg:5.12,d:0.50,n:25,p:0.022,plt:true},
+          c2:{base:25.7,wk3:24.9,chg:-0.80,d:-0.19,n:15,p:0.488,worse:true},
+          c3:{base:24.6,wk3:25.8,chg:1.17,d:0.18,n:93,p:0.093},
+          c4:{base:26.0,wk3:25.6,chg:-0.38,d:-0.07,n:8,p:0.866,worse:true}}}
+};
+// Figure 4 — predicted PHQ-9 (n=23,813)
+const PREDICTED = {label:"Predicted depression (PHQ-9)", dir:-1, unit:"predicted PHQ-9 points",
+  rows:{c0:{chg:-0.58,d:-0.13,n:"≈989",p:0.0005},c1:{chg:-2.30,d:-0.54,n:"1,611",p:0.0005,plt:true},
+        c2:{chg:-1.66,d:-0.42,n:"1,763",p:0.0005,plt:true},c3:{chg:-1.18,d:-0.27,n:"17,048",p:0.0005,plt:true},
+        c4:{chg:-1.20,d:-0.31,n:"2,462",p:0.0005,plt:true}}};
+
+/* ---------------- lens switching ---------------- */
+document.querySelectorAll('.lens-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.lens-btn').forEach(x=>x.setAttribute('aria-selected','false'));
+    b.setAttribute('aria-selected','true');
+    document.querySelectorAll('section.lens').forEach(s=>s.classList.remove('active'));
+    document.getElementById(b.dataset.lens).classList.add('active');
+    window.scrollTo({top:document.querySelector('nav.lenses').offsetTop-1,behavior:'smooth'});
+  });
+});
+
+/* ---------------- phenotype cards ---------------- */
+document.getElementById('phenoGrid').innerHTML = CLUSTERS.map(c=>`
+  <div class="pheno">
+    <div class="pn"><span class="dot" style="background:${c.color}"></span>${c.name}</div>
+    <div class="pp">${c.desc}</div>
+    <div class="ps">${c.pct} of users · n=${c.n}<br>${c.stats}</div>
+  </div>`).join('');
+
+/* ---------------- explore chart ---------------- */
+let curOut="phq", curSamp="reported";
+
+function activeData(){
+  if(curSamp==="predicted") return PREDICTED;
+  return DATA[curOut];
+}
+function fmt(n,d=2){return (n>0?"+":"")+n.toFixed(d);}
+function pStr(p){return p<0.001?"&lt;.001":("="+p.toFixed(3).replace(/^0/,""));}
+
+function renderSVG(d){
+  const box=document.getElementById('chartSvg');
+  const W=720,H=360,mL=56,mR=18,mT=26,mB=78;
+  const plotW=W-mL-mR, plotH=H-mT-mB;
+  const ds=CLUSTERS.map(c=>d.rows[c.id].d);
+  let dmin=Math.min(0,...ds), dmax=Math.max(0,...ds);
+  const span=(dmax-dmin)||1; dmin-=span*0.16; dmax+=span*0.16;
+  const y=v=>mT+plotH*(dmax-v)/(dmax-dmin);
+  const zeroY=y(0);
+  const step=plotW/CLUSTERS.length;
+  const bw=Math.min(74,step*0.56);
+  const SHORT={c0:["Early","dropouts"],c1:["Power",""],c2:["Intensive",""],c3:["Weekly",""],c4:["Concentr.",""]};
+  const sans=getCSS('--sans'), muted=getCSS('--muted');
+  let grid='';
+  for(let t=Math.ceil(dmin/0.25)*0.25;t<=dmax+1e-9;t+=0.25){
+    const tv=+t.toFixed(2), yy=y(tv), z=Math.abs(tv)<0.001;
+    grid+=`<line x1="${mL}" y1="${yy}" x2="${W-mR}" y2="${yy}" stroke="${z?'#b8b0c9':'rgba(0,0,0,.055)'}" stroke-width="${z?1.4:1}"/>`;
+    grid+=`<text x="${mL-9}" y="${yy+4}" text-anchor="end" font-size="11" fill="#8a8597" font-family="${sans}">${tv>0?'+':''}${tv.toFixed(2)}</text>`;
+  }
+  let bars='';
+  CLUSTERS.forEach((c,i)=>{
+    const r=d.rows[c.id], v=r.d, cx=mL+step*i+step/2, yv=y(v);
+    const top=Math.min(zeroY,yv), h=Math.max(Math.abs(yv-zeroY),1.5);
+    const sig=r.p<0.05;
+    const tip=`${c.name}: d = ${fmt(v)}`+(r.chg!==undefined?`  (${fmt(r.chg,2)} ${d.unit})`:'')+`  ·  ${sig?'significant':'not significant'}`;
+    bars+=`<rect x="${cx-bw/2}" y="${top}" width="${bw}" height="${h}" rx="6" fill="${c.color}" opacity="${sig?1:0.48}"><title>${tip}</title></rect>`;
+    const lblY=v<0?yv+17:yv-9;
+    bars+=`<text x="${cx}" y="${lblY}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#473d60" font-family="${sans}">${fmt(v)}${sig?'*':''}</text>`;
+    const nm=SHORT[c.id];
+    bars+=`<text x="${cx}" y="${H-mB+24}" text-anchor="middle" font-size="12" fill="${muted}" font-family="${sans}">${nm[0]}${nm[1]?`<tspan x="${cx}" dy="14">${nm[1]}</tspan>`:''}</text>`;
+  });
+  const cy=mT+plotH/2;
+  const axisTitle=`<text x="15" y="${cy}" transform="rotate(-90 15 ${cy})" text-anchor="middle" font-size="11.5" fill="#8a8597" font-family="${sans}">Cohen’s d</text>`;
+  const foot=`<text x="${W-mR}" y="${H-8}" text-anchor="end" font-size="11" fill="#a8a2b5" font-family="${sans}">* p &lt; .05 within group · faded bar = not significant</text>`;
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Cohen's d by engagement type">${grid}${bars}${axisTitle}${foot}</svg>`;
+}
+
+function render(){
+  const d = activeData();
+  renderSVG(d);
+  // titles
+  document.getElementById('chart-h').textContent =
+    (curSamp==="predicted"?"Predicted depression":d.label.replace(/ \(.*\)/,""))+" change by engagement type";
+  document.getElementById('chart-sub').innerHTML = "Cohen’s d · "+(d.dir<0?"negative = symptom relief":"positive = more support");
+  buildTable(d);
+  buildReadout(d);
+}
+
+function buildTable(d){
+  const head = document.getElementById('tbl-head');
+  const body = document.getElementById('tbl-body');
+  const pred = curSamp==="predicted";
+  document.getElementById('tbl-cap').innerHTML = pred
+    ? "Model-predicted PHQ-9 change by cluster (replication sample, n=23,813). Source: Figure 4."
+    : d.label+" by cluster. Source: Table 3 of the preprint.";
+  head.innerHTML = pred
+    ? "<th>Engagement type</th><th>n</th><th>Change</th><th>Cohen&rsquo;s d</th><th>Significant?</th>"
+    : "<th>Engagement type</th><th>n</th><th>Baseline</th><th>Week 3</th><th>Change</th><th>Cohen&rsquo;s d</th><th>Significant?</th>";
+  body.innerHTML = CLUSTERS.map(c=>{const r=d.rows[c.id];
+    const sig = r.p<0.05;
+    const mid = pred ? "" : `<td class="num">${r.base.toFixed(1)}</td><td class="num">${r.wk3.toFixed(1)}</td>`;
+    return `<tr><td><span class="dot" style="background:${c.color}"></span>${c.name}</td>
+    <td class="num">${r.n}</td>${mid}
+    <td class="num">${fmt(r.chg)}</td><td class="num">${fmt(r.d)}</td>
+    <td><span class="sig ${sig?'yes':'no'}">${sig?'p'+pStr(r.p):'n.s.'}</span></td></tr>`;}).join('');
+}
+
+function buildReadout(d){
+  const el=document.getElementById('readout');
+  if(curSamp==="predicted"){
+    el.innerHTML="In the larger replication the gradient holds: <b>Power Users</b> improved most (d&nbsp;=&nbsp;&minus;0.54) and <b>Early Dropouts</b> least (d&nbsp;=&nbsp;&minus;0.13), with 9 of 10 group comparisons statistically distinct &mdash; supporting a dose&ndash;response relationship between engagement and depression improvement.";
+    return;
+  }
+  const rows=CLUSTERS.map(c=>({c,r:d.rows[c.id]}));
+  if(curOut==="phq"){
+    el.innerHTML="<b>Power Users</b> showed the largest depression improvement (&minus;4.52 points, d&nbsp;=&nbsp;&minus;0.67), with <b>Weekly Users</b> close behind and also statistically significant. Every group improved, though the gains were largest among the most sustained users.";
+  }else if(curOut==="gad"){
+    el.innerHTML="Anxiety follows a different pattern: the short-burst <b>Concentrated Users</b> improved most (&minus;3.29 points, d&nbsp;=&nbsp;&minus;0.71), with <b>Power</b> and <b>Weekly</b> users also significant. Here, depth and duration of use do not track relief the way they do for depression.";
+  }else{
+    el.innerHTML="Perceived social support changed little for most groups. <b>Power Users</b> were the <em>only</em> group with a significant gain (+5.12 points, d&nbsp;=&nbsp;+0.50), suggesting that building a felt sense of support may require sustained engagement.";
+  }
+}
+
+document.getElementById('seg-outcome').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  if(curSamp==="predicted"){ // exit predicted when picking a real outcome
+    curSamp="reported";
+    document.querySelectorAll('#seg-sample button').forEach(x=>x.setAttribute('aria-pressed', x.dataset.samp==='reported'));
+  }
+  curOut=b.dataset.out;
+  document.querySelectorAll('#seg-outcome button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  render();
+});
+document.getElementById('seg-sample').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  curSamp=b.dataset.samp;
+  document.querySelectorAll('#seg-sample button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  // predicted only exists for PHQ; keep outcome buttons visually on phq
+  if(curSamp==="predicted"){
+    document.querySelectorAll('#seg-outcome button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.out==='phq'));
+    curOut="phq";
+  }
+  render();
+});
+
+/* ---------------- ask the paper ---------------- */
+const QA = [
+  {q:"Does it actually reduce depression?",
+   a:"Yes, on average. Across the depression subsample (n=298), PHQ-9 scores dropped 3.08 points from baseline to week 3 — a medium effect (Cohen's d = -0.51, p < .001). The improvement was larger among more engaged users and was replicated in a much larger sample of 23,813 using model-predicted scores.",
+   c:"Aim 2, Overall Clinical Outcomes; Figure 1; replication in Figure 4."},
+  {q:"Is more usage always better?",
+   a:"No. For depression and social support, the deepest 'Power Users' gained most; for anxiety, the short-burst 'Concentrated Users' improved most of all (d = -0.71). Different outcomes responded to different dimensions of use, so session count alone is a poor measure of benefit.",
+   c:"Aim 3, Clinical Outcomes by Cluster; Table 3."},
+  {q:"How many people were in the study?",
+   a:"102,684 users were included in the behavioral clustering. Validated clinical measures were collected in smaller randomly selected subsamples: 298 for depression (PHQ-9), 298 for anxiety (GAD-7), and 194 for social support (MSPSS), each at baseline and ~3 weeks later. A working-alliance measure was available for 11,437 users.",
+   c:"Methods, Participants and Procedures; Materials & Measures."},
+  {q:"Is this a randomized controlled trial?",
+   a:"No. This is a large naturalistic, observational study of real-world use. That's a strength for realism and scale, but it means there's no control group — so the results show associations, not proof that Ash caused the change. The authors are explicit about this limitation.",
+   c:"Methods; Discussion / Limitations."},
+  {q:"What about people who used it at night?",
+   a:"Two-thirds of users (66.9%) had at least one session between 9 PM and 5 AM, and on average 38.6% of a person's sessions fell in those overnight hours — when human support is least available. Notably, time-of-day was the one engagement feature that did NOT define distinct user clusters; night use cut across all of them.",
+   c:"Aim 1, Results; Table 2 note."},
+  {q:"Did the relationship with the AI matter?",
+   a:"It appears to. A higher working alliance (the sense of trust, collaboration and shared purpose, measured with a modified Working Alliance Inventory) predicted greater depression improvement and moderated the link between engagement and social support. Alliance scores showed strong internal consistency in this sample.",
+   c:"Aim exploratory; Working Alliance, Engagement, and Outcomes."},
+  {q:"Who were these users?",
+   a:"Across the clinical subsamples, roughly 60–70% were women, the largest age bands were 25–44, and about 63–64% identified as White, with Asian, Black/African American, multiracial and Hispanic/Latino users also represented. As with any opt-in real-world sample, this isn't a perfectly representative cross-section.",
+   c:"Table 1, Characteristics of Clinical Subsamples."}
+];
+const chips=document.getElementById('chips');
+chips.innerHTML=QA.map((x,i)=>`<button class="chip" data-i="${i}">${x.q}</button>`).join('');
+const answers=document.getElementById('answers');
+function showAnswer(item){
+  const div=document.createElement('div');
+  div.className='answer';
+  div.innerHTML=`<p class="q">${item.q}</p><p class="a">${item.a}</p><div class="cite"><b>From the paper:</b> ${item.c}</div>`;
+  answers.prepend(div);
+}
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;showAnswer(QA[+b.dataset.i]);});
+function handleAsk(){
+  const v=document.getElementById('askInput').value.trim().toLowerCase();
+  if(!v)return;
+  const kw=[["depress","sad","mood","phq"],["more usage","always better","dose","engage"],["how many","sample","participants","n="],["rct","randomi","control","trial","causa"],["night","overnight","late","9pm","2am"],["allianc","relationship","trust","bond"],["who","demographic","women","age","race"]];
+  let best=-1,score=0;
+  kw.forEach((set,i)=>{const s=set.reduce((a,w)=>a+(v.includes(w)?1:0),0);if(s>score){score=s;best=i;}});
+  if(best>=0&&score>0){showAnswer(QA[best]);}
+  else{showAnswer({q:document.getElementById('askInput').value,a:"This prototype only carries a handful of pre-written answers grounded in this single study, so I don't have a sourced answer to that exact question. In a production build, this box would search the full manuscript and answer only from what it finds — declining gracefully when the paper doesn't address something. Try one of the suggested questions above.",c:"Prototype limitation — retrieval not yet wired up."});}
+  document.getElementById('askInput').value='';
+}
+document.getElementById('askGo').addEventListener('click',handleAsk);
+document.getElementById('askInput').addEventListener('keydown',e=>{if(e.key==='Enter')handleAsk();});
+
+/* ---------------- people like me ---------------- */
+document.getElementById('youGo').addEventListener('click',()=>{
+  const eng=document.getElementById('self-eng').value;
+  const goal=document.getElementById('self-goal').value;
+  const d=DATA[goal];const r=d.rows[eng];
+  const cl=CLUSTERS.find(c=>c.id===eng);
+  const sig=r.p<0.05;
+  const goalWord={phq:"depression",gad:"anxiety",mspss:"perceived social support"}[goal];
+  const dirGood = (goal==="mspss") ? (r.chg>0) : (r.chg<0);
+  let headline;
+  if(goal==="mspss"){
+    headline = dirGood && sig ? `support rose ${fmt(r.chg,1)} points` :
+               dirGood ? `support edged up ${fmt(r.chg,1)} points` :
+               `support didn’t meaningfully change`;
+  } else {
+    headline = dirGood && sig ? `${goalWord} dropped ${Math.abs(r.chg).toFixed(1)} points` :
+               dirGood ? `${goalWord} eased ${Math.abs(r.chg).toFixed(1)} points` :
+               `${goalWord} didn’t improve in this small group`;
+  }
+  document.getElementById('yr-big').textContent = "On average, "+headline+".";
+  const effWord = Math.abs(r.d)>=0.5?"a medium-sized":(Math.abs(r.d)>=0.2?"a small-to-moderate":"a small");
+  let bodyHTML = `<p>Among people in the study who used Ash like a <b>${cl.name.toLowerCase().replace(' users','')}</b> pattern and were tracking <b>${goalWord}</b>, the average change at three weeks was <b>${fmt(r.chg,1)} ${d.unit}</b> &mdash; ${effWord} effect (Cohen&rsquo;s d = ${fmt(r.d)}). ${sig?'This change was statistically significant.':'This change was <b>not</b> statistically significant for this group.'}${r.n<=15?' It also comes from a small subgroup, so the estimate is imprecise.':''}</p>`;
+  if(r.worse){bodyHTML += `<p>Worth noting: this group&rsquo;s average actually moved slightly the &ldquo;wrong&rdquo; way here. With a sample this small that&rsquo;s most likely noise, but it&rsquo;s exactly why no single small subgroup should be over-read.</p>`;}
+  bodyHTML += `<div class="yr-care">This describes a group average from an observational study &mdash; it is <b>not a prediction</b> for you and <b>not advice or treatment</b>. How any one person responds varies widely. If you&rsquo;re struggling, please reach out to a professional or someone you trust; in the U.S. you can call or text 988 anytime.</div>`;
+  document.getElementById('yr-body').innerHTML = bodyHTML;
+  document.getElementById('youResult').classList.add('show');
+});
+
+/* init */
+render();
+</script>
+</body>
+</html>
